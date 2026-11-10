@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartTV CrackerUI — Interface TV Personnalisée & Hack Box</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-primary: #050811; --bg-card: #0f1626; --border: #1e293f; --accent: #38bdf8; --text-main: #f8fafc; --text-muted: #94a3b8; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-primary); color: var(--text-main); padding: 28px; }
+        header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+        h1 { font-size: 22px; font-weight: 800; }
+        .tv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 14px; }
+        .tv-tile { background: var(--bg-card); border: 2px solid var(--border); border-radius: 16px; padding: 24px 16px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .tv-tile:hover, .tv-tile.selected { border-color: var(--accent); transform: scale(1.04); background: #152238; }
+        .guide-box { background: #0c1322; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 24px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>SmartTV CrackerUI (10-Foot Dashboard)</h1>
+            <p style="font-size: 13px; color: var(--text-muted);">Interface Débridée sans Publicité pour Téléviseurs Connectés & Box Android/webOS/Tizen</p>
+        </div>
+        <div style="font-size: 12px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 6px 12px; border-radius: 8px;">
+            Contrôle Télécommande : Actif (Flèches & Entrée)
+        </div>
+    </header>
+
+    <h2 style="font-size: 16px; margin-top: 12px;">Portail d'Applications Débridé</h2>
+    <div class="tv-grid" id="tvGrid"></div>
+
+    <div class="guide-box">
+        <h3 style="font-size: 14px; margin-bottom: 8px;">Méthodes de Déverrouillage & Root Smart TV</h3>
+        <div id="guidesList" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; font-size: 13px;"></div>
+    </div>
+
+    <script>
+        let selectedIdx = 0;
+        let tiles = [];
+
+        async function load() {
+            const res = await fetch('/api/tv_hub');
+            const d = await res.json();
+            const grid = document.getElementById('tvGrid');
+            grid.innerHTML = d.channels.map((c, i) => `
+                <div class="tv-tile ${i === 0 ? 'selected' : ''}" id="tile_${i}" onclick="launch('${c.name}')">
+                    <div style="font-size: 38px;">${c.logo}</div>
+                    <div style="font-size: 16px; font-weight: 700; margin-top: 10px;">${c.name}</div>
+                    <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">${c.group}</div>
+                </div>
+            `).join('');
+
+            const gl = document.getElementById('guidesList');
+            gl.innerHTML = d.exploit_guides.map(g => `
+                <div style="background: #060a14; padding: 12px; border-radius: 8px; border: 1px solid #1e293f;">
+                    <strong style="color: #38bdf8;">${g.os}</strong><br>
+                    <span style="font-size: 11px; color: #94a3b8;">${g.method}</span><br>
+                    <span style="font-size: 11px; color: #10b981;">✓ ${g.status}</span>
+                </div>
+            `).join('');
+            tiles = d.channels;
+        }
+
+        function launch(name) { alert('Lancement de ' + name + '...'); }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' && selectedIdx < tiles.length - 1) {
+                selectedIdx++;
+                updateFocus();
+            } else if (e.key === 'ArrowLeft' && selectedIdx > 0) {
+                selectedIdx--;
+                updateFocus();
+            } else if (e.key === 'Enter') {
+                launch(tiles[selectedIdx].name);
+            }
+        });
+
+        function updateFocus() {
+            document.querySelectorAll('.tv-tile').forEach((el, i) => {
+                if (i === selectedIdx) el.classList.add('selected');
+                else el.classList.remove('selected');
+            });
+        }
+        window.onload = load;
+    </script>
+</body>
+</html>
